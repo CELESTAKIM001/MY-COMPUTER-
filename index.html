@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>M-Pesa STK Push</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Pay with M-Pesa</h2>
+    <input type="tel" id="phone" placeholder="2547XXXXXXXX" />
+    <input type="number" id="amount" placeholder="Amount (KES)" />
+    <button onclick="sendSTK()">Pay Now</button>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    async function sendSTK() {
+      const phone = document.getElementById('phone').value;
+      const amount = document.getElementById('amount').value;
+      const status = document.getElementById('status');
+
+      status.textContent = 'Sending request...';
+
+      try {
+        const res = await fetch('http://localhost:3000/stk-push', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, amount })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          status.textContent = '✅ Check your phone for the M-Pesa prompt!';
+        } else {
+          status.textContent = '❌ Error: ' + data.error;
+        }
+      } catch (err) {
+        status.textContent = '❌ Failed to connect to server.';
+      }
+    }
+  </script>
+</body>
+</html>
